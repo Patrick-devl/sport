@@ -1,0 +1,19 @@
+{
+  "name": "MasseLoc — Prise de masse Yopougon",
+  "short_name": "MasseLoc",
+  "description": "Coach prise de masse 50 kg → 65 kg avec petit budget local à Yopougon (Abidjan).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#10b981",
+  "orientation": "portrait",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

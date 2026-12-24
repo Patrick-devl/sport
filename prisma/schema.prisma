@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model User {
+  id               String       @id @default(cuid())
+  name             String
+  currentWeight    Float        @default(50)
+  targetWeight     Float        @default(65)
+  dailyCalorieGoal Int          @default(2500)
+  dailyProteinGoal Int          @default(90)
+  dailyBudgetCfa   Int          @default(2500)
+  weights          WeightLog[]
+  meals            MealLog[]
+  workouts         WorkoutLog[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model WeightLog {
+  id        String   @id @default(cuid())
+  weight    Float
+  date      DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+model LocalFood {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  category  String    // "proteine" | "glucide" | "collation" | "plat"
+  calories  Int
+  protein   Float
+  unit      String
+  priceCfa  Int
+  meals     MealLog[]
+  createdAt DateTime  @default(now())
+}
+
+model MealLog {
+  id        String    @id @default(cuid())
+  quantity  Float     @default(1)
+  date      DateTime  @default(now())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  foodId    String
+  food      LocalFood @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@index([userId, date])
+}
+
+model WorkoutLog {
+  id          String   @id @default(cuid())
+  exercise    String
+  sets        Int
+  reps        Int
+  restSeconds Int
+  date        DateTime @default(now())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([userId, exercise, date])
+}

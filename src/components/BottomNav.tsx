@@ -1,0 +1,41 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Home, Utensils, Dumbbell, Scale } from "lucide-react";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Accueil", icon: Home },
+  { href: "/repas", label: "Repas", icon: Utensils },
+  { href: "/training", label: "Training", icon: Dumbbell },
+  { href: "/poids", label: "Poids", icon: Scale },
+];
+
+export function BottomNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-800 bg-slate-950/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-md items-center justify-around px-2 py-2">
+        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          const isActive =
+            href === "/" ? pathname === "/" : pathname.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={`flex flex-1 flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-medium transition-colors ${
+                isActive
+                  ? "bg-emerald-500/15 text-emerald-400"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Icon className="h-5 w-5" strokeWidth={isActive ? 2.4 : 1.9} />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
