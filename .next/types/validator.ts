@@ -65,6 +65,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/parcours/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/parcours">> = Specific
+  const handler = {} as typeof import("../../src/app/parcours/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/poids/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/poids">> = Specific
@@ -128,6 +137,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/journey/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/journey">> = Specific
+  const handler = {} as typeof import("../../src/app/api/journey/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/meals/[id]/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/meals/[id]">> = Specific
@@ -150,6 +168,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/weights">> = Specific
   const handler = {} as typeof import("../../src/app/api/weights/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/api/workouts/[id]/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/workouts/[id]">> = Specific
+  const handler = {} as typeof import("../../src/app/api/workouts/[id]/route.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check

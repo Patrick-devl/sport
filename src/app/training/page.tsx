@@ -1,8 +1,17 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Timer, Play, Pause, RotateCcw, CheckCircle2, History } from "lucide-react";
+import { Timer, Play, Pause, RotateCcw, CheckCircle2, History, Trash2, CalendarDays } from "lucide-react";
 import { FULL_BODY_PROGRAM, formatShortDate } from "@/lib/constants";
+
+type WorkoutEntry = {
+  id: string;
+  exercise: string;
+  sets: number;
+  reps: number;
+  restSeconds: number;
+  date: string;
+};
 
 type LatestPerf = {
   sets: number;
@@ -43,6 +52,7 @@ function playBeep() {
 
 export default function TrainingPage() {
   const [latest, setLatest] = useState<Record<string, LatestPerf>>({});
+  const [history, setHistory] = useState<WorkoutEntry[]>([]);
   const [forms, setForms] = useState<Record<string, ExerciseFormState>>(() => {
     const initial: Record<string, ExerciseFormState> = {};
     for (const ex of FULL_BODY_PROGRAM) {
@@ -70,6 +80,9 @@ export default function TrainingPage() {
       .then((json) => {
         if (json.latestByExercise) {
           setLatest(json.latestByExercise);
+        }
+        if (json.workouts) {
+          setHistory(json.workouts);
         }
       })
       .catch(() => {});
@@ -127,6 +140,7 @@ export default function TrainingPage() {
 
     if (res.ok) {
       const { workout } = await res.json();
+      setHistory((prev) => [workout, ...prev]);
       setLatest((prev) => ({
         ...prev,
         [exerciseName]: {
@@ -142,6 +156,24 @@ export default function TrainingPage() {
     }
     setSavingExercise(null);
   };
+
+  const handleDeleteWorkout = async (id: string) => {
+    const res = await fetch(`/api/workouts/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setHistory((prev) => prev.filter((w) => w.id !== id));
+    }
+  };
+
+  const groupedHistory = history.reduce<Record<string, WorkoutEntry[]>>((acc, w) => {
+    const dayKey = new Date(w.date).toLocaleDateString("fr-FR", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+    });
+    if (!acc[dayKey]) acc[dayKey] = [];
+    acc[dayKey].push(w);
+    return acc;
+  }, {});
 
   const minutes = Math.floor(secondsLeft / 60);
   const secs = secondsLeft % 60;
@@ -331,6 +363,66 @@ export default function TrainingPage() {
             </div>
           );
         })}
+      </section>
+
+      {/* Full workout history grouped by day */}
+      <section className="space-y-3 pt-2">
+        <div className="flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
+            <CalendarDays className="h-4 w-4 text-emerald-400" />
+            Historique de toutes les séances ({history.length})
+          </h2>
+        </div>
+
+        {history.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-800 p-5 text-center text-xs text-slate-400">
+            Aucune séance enregistrée pour le moment. Valide un exercice ci-dessus pour démarrer ton historique !
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {Object.entries(groupedHistory).map(([dayLabel, entries]) => (
+              <div
+                key={dayLabel}
+                className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5"
+              >
+                <p className="mb-2.5 text-xs font-bold capitalize text-emerald-400">
+                  {dayLabel}
+                </p>
+                <div className="space-y-2">
+                  {entries.map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/70 px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-white">
+                          {entry.exercise}
+                        </p>
+                        <p className="text-xs text-slate-400">
+                          <span className="font-semibold text-orange-400">
+                            {entry.sets}×{entry.reps}
+                          </span>{" "}
+                          • repos {entry.restSeconds}s •{" "}
+                          {new Date(entry.date).toLocaleTimeString("fr-FR", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => handleDeleteWorkout(entry.id)}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-orange-500/15 hover:text-orange-400"
+                        aria-label="Supprimer cette entrée"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

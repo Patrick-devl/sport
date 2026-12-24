@@ -9,7 +9,6 @@ export async function GET() {
     const workouts = await prisma.workoutLog.findMany({
       where: { userId: user.id },
       orderBy: { date: "desc" },
-      take: 60,
     });
 
     const latestByExercise: Record<

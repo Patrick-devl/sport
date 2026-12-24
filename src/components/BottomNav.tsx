@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Utensils, Dumbbell, Scale } from "lucide-react";
+import { Home, Utensils, Dumbbell, Scale, History } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Accueil", icon: Home },
   { href: "/repas", label: "Repas", icon: Utensils },
   { href: "/training", label: "Training", icon: Dumbbell },
   { href: "/poids", label: "Poids", icon: Scale },
+  { href: "/parcours", label: "Parcours", icon: History },
 ];
 
 export function BottomNav() {
