@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Plus, Trash2, X, Flame, Beef, Wallet, Check } from "lucide-react";
+import { Plus, Trash2, X, Flame, Beef, Wallet, Check, Sparkles } from "lucide-react";
 import { CATEGORY_LABELS, formatCfa } from "@/lib/constants";
 
 type Food = {
@@ -33,6 +33,8 @@ export default function RepasPage() {
   const [showModal, setShowModal] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [estimating, setEstimating] = useState(false);
+  const [estimateNote, setEstimateNote] = useState<string | null>(null);
 
   const [newFood, setNewFood] = useState({
     name: "",
@@ -85,6 +87,40 @@ export default function RepasPage() {
     if (res.ok) {
       setMeals((prev) => prev.filter((m) => m.id !== mealId));
     }
+  };
+
+  const handleEstimate = async () => {
+    if (newFood.name.trim().length < 2) {
+      setFormError("Entre d'abord le nom de l'aliment à estimer.");
+      return;
+    }
+    setFormError(null);
+    setEstimateNote(null);
+    setEstimating(true);
+    try {
+      const res = await fetch("/api/foods/estimate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: newFood.name }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setFormError(json.error ?? "Impossible d'estimer cet aliment.");
+      } else {
+        setNewFood((prev) => ({
+          ...prev,
+          calories: String(json.calories ?? prev.calories),
+          protein: String(json.protein ?? prev.protein),
+          unit: json.unit ?? prev.unit,
+          category: json.category ?? prev.category,
+          priceCfa: json.priceCfa ? String(json.priceCfa) : prev.priceCfa,
+        }));
+        setEstimateNote(json.note ?? "Valeurs estimées.");
+      }
+    } catch {
+      setFormError("Erreur réseau lors de l'estimation.");
+    }
+    setEstimating(false);
   };
 
   const handleCreateFood = async (e: React.FormEvent) => {
@@ -297,14 +333,28 @@ export default function RepasPage() {
 
             <form onSubmit={handleCreateFood} className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Nom</label>
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="block text-xs text-slate-400">Nom</label>
+                  <button
+                    type="button"
+                    onClick={handleEstimate}
+                    disabled={estimating}
+                    className="flex items-center gap-1 rounded-lg bg-orange-500/15 px-2 py-0.5 text-[11px] font-bold text-orange-400 transition hover:bg-orange-500/25 disabled:opacity-60"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    {estimating ? "Estimation..." : "Estimer kcal (API)"}
+                  </button>
+                </div>
                 <input
                   required
                   value={newFood.name}
                   onChange={(e) => setNewFood({ ...newFood, name: e.target.value })}
-                  placeholder="Ex: Garba + œuf"
+                  placeholder="Ex: Garba, poulet braisé, yaourt..."
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-emerald-500"
                 />
+                {estimateNote && (
+                  <p className="mt-1 text-[11px] text-emerald-400">{estimateNote}</p>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
